@@ -1,5 +1,7 @@
 # 阶段 1：构建
-FROM node:20-alpine AS builder
+FROM node:20-slim AS builder
+
+RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -12,7 +14,9 @@ RUN npx prisma generate
 COPY . .
 
 # 阶段 2：生产
-FROM node:20-alpine
+FROM node:20-slim
+
+RUN apt-get update -y && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -23,4 +27,4 @@ COPY --from=builder /app/package.json ./
 
 EXPOSE 3000
 
-CMD ["node", "src/app.js"]
+CMD ["sh", "-c", "npx prisma db push --skip-generate && node src/app.js"]
